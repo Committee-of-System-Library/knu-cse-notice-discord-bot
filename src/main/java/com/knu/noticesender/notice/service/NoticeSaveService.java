@@ -85,28 +85,6 @@ public class NoticeSaveService {
 
     private boolean isUpdatedNotice(NoticeSaveReqDto dto) {
         Notice notice = noticeRepository.findByNumAndCategory(dto.getNum(),dto.getCategory()).orElseThrow(RuntimeException::new);
-        boolean isDifferent = dto.isDifferentWith(notice);
-
-        // 다르다고 판정이 났다면(true), 로그를 찍어서 확인
-        if (isDifferent) {
-            log.info("=======================================");
-            log.info("🚨 [차이점 감지] 번호: {}, 카테고리: {}", dto.getNum(), dto.getCategory());
-            
-            if (!dto.getTitle().equals(notice.getTitle())) {
-                log.info("👉 [제목 불일치] DB: [{}] ↔️ 크롤링: [{}]", notice.getTitle(), dto.getTitle());
-            }
-            if (!dto.getLink().equals(notice.getLink())) {
-                log.info("👉 [링크 불일치] DB: [{}] ↔️ 크롤링: [{}]", notice.getLink(), dto.getLink());
-            }
-            if (dto.getCategory() != notice.getCategory()) {
-                log.info("👉 [카테고리 불일치] DB: [{}] ↔️ 크롤링: [{}]", notice.getCategory(), dto.getCategory());
-            }
-            if (!dto.getContent().equals(notice.getContent())) {
-                log.info("👉 [내용 불일치] DB 길이: {} ↔️ 크롤링 길이: {}", notice.getContent().length(), dto.getContent().length());
-            }
-            log.info("=======================================");
-        }
-
         return dto.isDifferentWith(notice);
     }
 
