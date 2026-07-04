@@ -1,5 +1,6 @@
 package com.knu.noticesender.notice.repository;
 
+import com.knu.noticesender.notice.model.Category;
 import com.knu.noticesender.notice.model.Notice;
 import com.knu.noticesender.notice.model.NoticeType;
 import java.util.List;
@@ -32,4 +33,15 @@ public interface NoticeRepository extends JpaRepository<Notice, Long> {
     default boolean notExistsByNum(Long num) {
         return !existsByNum(num);
     }
+
+    //새로 추가된 메서드들 (번호 + 카테고리 복합 검색) 
+    
+    Optional<Notice> findByNumAndCategory(Long num, Category category);
+
+    boolean existsByNumAndCategory(Long num, Category category);
+
+    default boolean notExistsByNumAndCategory(Long num, Category category) {
+        return !existsByNumAndCategory(num, category);
+    }
+
 }

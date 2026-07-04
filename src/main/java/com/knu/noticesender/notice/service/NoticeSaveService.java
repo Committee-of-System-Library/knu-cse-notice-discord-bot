@@ -59,7 +59,7 @@ public class NoticeSaveService {
 
     private List<Notice> updateNoticesWithCondition(Result<List<NoticeSaveReqDto>> data) {
         return data.getData().stream()
-                .filter(dto -> noticeRepository.existsByNum(dto.getNum()))
+                .filter(dto -> noticeRepository.existsByNumAndCategory(dto.getNum(), dto.getCategory()))
                 .filter(this::isUpdatedNotice)
                 .peek(dto -> log.info("[공지 크롤링 요청] 공지 업데이트 num: {}, category: {}", dto.getNum(), dto.getCategory()))
                 .map(this::updateAndGetNotice)
@@ -69,7 +69,7 @@ public class NoticeSaveService {
 
     private List<Notice> saveNoticesIfNotExists(Result<List<NoticeSaveReqDto>> data) {
         List<Notice> notices = data.getData().stream()
-                .filter(dto -> noticeRepository.notExistsByNum(dto.getNum()))
+                .filter(dto -> noticeRepository.notExistsByNumAndCategory(dto.getNum(), dto.getCategory()))
                 .map(NoticeSaveReqDto::toEntity)
                 .collect(Collectors.toList());
         log.info("[공지 크롤링 요청] {} 개의 공지를 저장합니다.", notices.size());
@@ -84,12 +84,12 @@ public class NoticeSaveService {
     }
 
     private boolean isUpdatedNotice(NoticeSaveReqDto dto) {
-        Notice notice = noticeRepository.findByNum(dto.getNum()).orElseThrow(RuntimeException::new);
+        Notice notice = noticeRepository.findByNumAndCategory(dto.getNum(),dto.getCategory()).orElseThrow(RuntimeException::new);
         return dto.isDifferentWith(notice);
     }
 
     private Notice updateAndGetNotice(NoticeSaveReqDto dto) {
-        Notice notice = noticeRepository.findByNum(dto.getNum()).orElseThrow(RuntimeException::new);
+        Notice notice = noticeRepository.findByNumAndCategory(dto.getNum(), dto.getCategory()).orElseThrow(RuntimeException::new);
         notice.setUpdatedData(dto.getTitle(), dto.getContent(), dto.getCategory(), dto.getLink());
         return notice;
     }
